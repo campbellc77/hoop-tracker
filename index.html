@@ -3107,12 +3107,14 @@
         const liveSync = {
             db: null,
             ref: null,
-            databaseURL: DEFAULT_FIREBASE_CONFIG.databaseURL || '',
+            databaseURL: urlParams.get('fb') || DEFAULT_FIREBASE_CONFIG.databaseURL || '',
             roomId: urlParams.get('game') || 'liveGame',
             pin: urlParams.get('pin') || '',
             isScorer: false,
             isConnected: false,
-            broadcastTimer: null
+            broadcastTimer: null,
+            spectatorClockInterval: null,
+            lastSyncedAt: 0
         };
 
         function loadLiveSyncConfig() {
@@ -3154,12 +3156,18 @@
                     // Immediately push current state if scorer connects
                     scheduleLiveBroadcast();
                 } else {
-                    updateLiveSyncBadge('LIVE FEED', 'spectating');
+                    updateLiveSyncBadge('CONNECTING...', 'spectating');
                     liveSync.ref.on('value', (snapshot) => {
                         const packet = snapshot.val();
                         if (packet && packet.state) {
-                            applyRemoteLiveState(packet.state);
+                            updateLiveSyncBadge('LIVE FEED', 'spectating');
+                            applyRemoteLiveState(packet.state, packet.updatedAt || Date.now());
+                        } else {
+                            updateLiveSyncBadge('WAITING...', 'spectating');
                         }
+                    }, (err) => {
+                        console.warn('Firebase read error:', err);
+                        updateLiveSyncBadge('SYNC ERR', '');
                     });
                 }
             } catch (err) {
@@ -3248,6 +3256,9 @@
 
             // Reload cleanly with updated query/settings so Firebase initializes cleanly
             const nextUrl = new URL(window.location.href);
+            if (newUrl) nextUrl.searchParams.set('fb', newUrl);
+            else nextUrl.searchParams.delete('fb');
+
             if (newPin) nextUrl.searchParams.set('pin', newPin);
             else nextUrl.searchParams.delete('pin');
 
@@ -3263,6 +3274,10 @@
 
             const shareUrl = new URL(window.location.href);
             shareUrl.searchParams.delete('pin');
+
+            if (liveSync.databaseURL) {
+                shareUrl.searchParams.set('fb', liveSync.databaseURL.trim());
+            }
             if (liveSync.roomId && liveSync.roomId !== 'liveGame') {
                 shareUrl.searchParams.set('game', liveSync.roomId);
             } else {
@@ -3286,54 +3301,19 @@
             document.body.removeChild(tempArea);
 
             if (copied) {
-                showActionPopup('🔗 Live spectator link copied!', 'made-a');
+                if (!liveSync.databaseURL) {
+                    showActionPopup('⚠️ Link copied, but set your Firebase URL first for live sync!', 'miss');
+                } else {
+                    showActionPopup('🔗 Live spectator link copied (with auto-sync)!', 'made-a');
+                }
             } else {
                 showActionPopup('⚠️ Could not copy link', 'miss');
             }
         }
-
-        function getSerializableGamePayload() {
-            return {
-                gameTitle: state.gameTitle,
-                teamA: state.teamA,
-                teamB: state.teamB,
-                colorA: state.colorA,
-                colorB: state.colorB,
-                scoreA: state.scoreA,
-                scoreB: state.scoreB,
-                teamFoulsA: state.teamFoulsA,
-                teamFoulsB: state.teamFoulsB,
-                maxTimeouts: state.maxTimeouts,
-                timeoutsA: state.timeoutsA,
-                timeoutsB: state.timeoutsB,
-                possession: state.possession,
-                streakA: state.streakA,
-                streakB: state.streakB,
-                streakThreshold: state.streakThreshold,
-                period: state.period,
-                gameTimeSec: state.gameTimeSec,
-                presetMins: state.presetMins,
-                otPresetMins: state.otPresetMins,
-                isClockRunning: state.isClockRunning,
-                baselineFG: state.baselineFG,
-                decayLambda: state.decayLambda,
-                hotDelta: state.hotDelta,
-                coldDelta: state.coldDelta,
-                minWeightSum: state.minWeightSum,
-                playersA: state.playersA,
-                playersB: state.playersB,
-                actionLogs: state.actionLogs,
-                teamShotsA: state.teamShotsA || [],
-                teamShotsB: state.teamShotsB || [],
-                lineupUnitsA: state.lineupUnitsA || {},
-                lineupUnitsB: state.lineupUnitsB || {}
-            };
-        }
-
-        function scheduleLiveBroadcast() {
+        function scheduleLiveBroadcast(immediate = false) {
             if (!liveSync.isScorer || !liveSync.isConnected || !liveSync.ref) return;
             if (liveSync.broadcastTimer) clearTimeout(liveSync.broadcastTimer);
-            liveSync.broadcastTimer = setTimeout(() => {
+            const pushFn = () => {
                 try {
                     liveSync.ref.set({
                         secret: liveSync.pin,
@@ -3343,10 +3323,39 @@
                 } catch (e) {
                     console.warn('Live broadcast failed:', e);
                 }
-            }, 120);
+            };
+            if (immediate) {
+                pushFn();
+            } else {
+                liveSync.broadcastTimer = setTimeout(pushFn, 100);
+            }
         }
 
-        function applyRemoteLiveState(remote) {
+        function syncSpectatorTicker() {
+            if (liveSync.isScorer) return;
+            if (state.isClockRunning && state.gameTimeSec > 0) {
+                if (!liveSync.spectatorClockInterval) {
+                    liveSync.spectatorClockInterval = setInterval(() => {
+                        if (!liveSync.isScorer && state.isClockRunning && state.gameTimeSec > 0) {
+                            state.gameTimeSec--;
+                            state.playersA.forEach(p => { if (p.active) p.secondsPlayed++; });
+                            state.playersB.forEach(p => { if (p.active) p.secondsPlayed++; });
+                            recordActiveLineupSeconds(1);
+                            render(true);
+                        } else if (!state.isClockRunning || state.gameTimeSec <= 0) {
+                            clearInterval(liveSync.spectatorClockInterval);
+                            liveSync.spectatorClockInterval = null;
+                            render(true);
+                        }
+                    }, 1000);
+                }
+            } else if (liveSync.spectatorClockInterval) {
+                clearInterval(liveSync.spectatorClockInterval);
+                liveSync.spectatorClockInterval = null;
+            }
+        }
+
+        function applyRemoteLiveState(remote, updatedAt) {
             if (!remote || typeof remote !== 'object') return;
 
             if (typeof remote.gameTitle === 'string') state.gameTitle = remote.gameTitle;
@@ -3366,7 +3375,6 @@
             if (typeof remote.streakB === 'number') state.streakB = remote.streakB;
             if (typeof remote.streakThreshold === 'number') state.streakThreshold = remote.streakThreshold;
             if (remote.period) state.period = remote.period;
-            if (typeof remote.gameTimeSec === 'number') state.gameTimeSec = remote.gameTimeSec;
             if (typeof remote.presetMins === 'number') state.presetMins = remote.presetMins;
             if (typeof remote.otPresetMins === 'number') state.otPresetMins = remote.otPresetMins;
             if (typeof remote.isClockRunning === 'boolean') state.isClockRunning = remote.isClockRunning;
@@ -3378,9 +3386,21 @@
             if (remote.lineupUnitsA && typeof remote.lineupUnitsA === 'object') state.lineupUnitsA = remote.lineupUnitsA;
             if (remote.lineupUnitsB && typeof remote.lineupUnitsB === 'object') state.lineupUnitsB = remote.lineupUnitsB;
 
+            if (typeof remote.gameTimeSec === 'number') {
+                let adjustedSec = remote.gameTimeSec;
+                if (state.isClockRunning && updatedAt) {
+                    const driftSec = Math.max(0, Math.floor((Date.now() - updatedAt) / 1000));
+                    if (driftSec > 0 && driftSec <= 15) {
+                        adjustedSec = Math.max(0, remote.gameTimeSec - driftSec);
+                    }
+                }
+                state.gameTimeSec = adjustedSec;
+            }
+
             document.documentElement.style.setProperty('--accent-cyan', state.colorA);
             document.documentElement.style.setProperty('--accent-pink', state.colorB);
 
+            syncSpectatorTicker();
             updateChartData();
             render(true);
         }
@@ -4449,6 +4469,7 @@
             if (state.isClockRunning) {
                 clearInterval(timerInterval); timerInterval = null; state.isClockRunning = false;
                 renderClockButtons(); render();
+                scheduleLiveBroadcast(true);
                 return;
             }
             const activeA = state.playersA.filter(p => p.active).length;
@@ -4480,6 +4501,7 @@
             state.isClockRunning = true;
             renderClockButtons();
             render();
+            scheduleLiveBroadcast(true);
             timerInterval = setInterval(() => {
                 if (state.gameTimeSec > 0) {
                     state.gameTimeSec--;
@@ -4491,6 +4513,7 @@
                     clearInterval(timerInterval); timerInterval = null; state.isClockRunning = false;
                     renderClockButtons();
                     handleQuarterExpiration();
+                    scheduleLiveBroadcast(true);
                 }
             }, 1000);
         }
