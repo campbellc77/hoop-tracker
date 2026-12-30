@@ -1838,7 +1838,7 @@
         <div class="splash-card">
             <div class="splash-badge">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"></circle><path d="M4.93 4.93l14.14 14.14"></path><path d="M19.07 4.93L4.93 19.07"></path></svg>
-                <span>COURTSIDE SUITE v2.12 • LIVE BROADCAST READY</span>
+                <span>COURTSIDE SUITE v2.11 • LIVE BROADCAST READY</span>
             </div>
             <h1 class="splash-title" id="splashMainTitle">HOOP TRACKER</h1>
             <p class="splash-subtitle">Select your courtside workspace to launch the live scoreboard, scorer console, or coaching analytics suite.</p>
@@ -2788,7 +2788,7 @@
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                 <div style="display: flex; align-items: center; gap: 8px;">
                     <div class="modal-title" style="margin-bottom: 0; color: var(--accent-cyan);">HOOP TRACKER</div>
-                    <span style="background: rgba(0, 229, 255, 0.14); border: 1px solid rgba(0, 229, 255, 0.35); color: var(--accent-cyan); font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;">v2.12 LIVE</span>
+                    <span style="background: rgba(0, 229, 255, 0.14); border: 1px solid rgba(0, 229, 255, 0.35); color: var(--accent-cyan); font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;">v2.11 LIVE</span>
                 </div>
                 <button onclick="closeModalById('aboutModal')" style="background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.2rem; padding: 4px;">✕</button>
             </div>
@@ -4093,7 +4093,7 @@
         }
 
         function handleBroadcastClockClick() {
-            if (!isScorerTabActive()) return;
+            if (!liveSync.isScorer) return;
             attemptStartClock();
         }
 
@@ -4586,6 +4586,7 @@
             renderClockButtons();
             render();
             scheduleLiveBroadcast(true);
+            if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
             timerInterval = setInterval(() => {
                 if (state.gameTimeSec > 0) {
                     state.gameTimeSec--;
@@ -4748,10 +4749,10 @@
             const statusText = document.getElementById('broadcast-clock-status-text');
             if (statusText) statusText.textContent = state.isClockRunning ? 'RUNNING' : 'PAUSED';
             if (broadcastBox) {
-                broadcastBox.classList.toggle('scorer-clickable', isScorerTabActive());
+                broadcastBox.classList.toggle('scorer-clickable', Boolean(liveSync.isScorer));
                 broadcastBox.classList.toggle('clock-running', state.isClockRunning);
                 broadcastBox.classList.toggle('clock-paused', !state.isClockRunning);
-                broadcastBox.title = isScorerTabActive() ? (state.isClockRunning ? 'Click to Pause Game Clock' : 'Click to Start Game Clock') : '';
+                broadcastBox.title = liveSync.isScorer ? (state.isClockRunning ? 'Click to Pause Game Clock' : 'Click to Start Game Clock') : '';
             }
         }
 
