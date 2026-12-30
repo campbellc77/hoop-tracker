@@ -2494,29 +2494,46 @@
         </div>
 
         <div style="background: var(--card-bg); padding: 14px; border-radius: 12px; border: 1px solid var(--card-border); margin-bottom: 10px;">
-            <h3 style="margin-bottom: 12px; color: var(--accent-gold); font-size: 1rem;">Match Scoring Progression Timeline</h3>
-            <div style="height: 300px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h3 style="margin: 0; color: var(--accent-gold); font-size: 0.95rem; font-weight: 900; letter-spacing: 0.8px; text-transform: uppercase;">LEAD TRACKER</h3>
+                <div style="display: flex; align-items: center; gap: 14px; font-size: 0.76rem; font-weight: 800; text-transform: uppercase;">
+                    <span style="display: inline-flex; align-items: center; gap: 5px; color: var(--text-main);">
+                        <span id="lt-legend-dot-a" style="width: 10px; height: 10px; border-radius: 2px; background: var(--accent-cyan);"></span>
+                        <span id="lt-legend-name-a">LIONS</span>
+                    </span>
+                    <span style="display: inline-flex; align-items: center; gap: 5px; color: var(--text-main);">
+                        <span id="lt-legend-dot-b" style="width: 10px; height: 10px; border-radius: 2px; background: var(--accent-pink);"></span>
+                        <span id="lt-legend-name-b">EAGLES</span>
+                    </span>
+                </div>
+            </div>
+            <div style="position: relative; height: 270px; width: 100%;">
                 <canvas id="analyticsChart"></canvas>
             </div>
-        </div>
-
-        <div style="background: var(--card-bg); padding: 14px; border-radius: 12px; border: 1px solid var(--card-border);">
-            <h3 style="margin-bottom: 12px; color: var(--accent-gold); font-size: 1rem;">Plus/Minus (+/-) &amp; Lineup Analytics</h3>
-            <div class="roster-grid" style="gap: 10px;">
-                <div class="roster-card" style="background: rgba(0,0,0,0.2); padding: 12px;">
-                    <h4 style="color: var(--accent-cyan); margin-bottom: 10px;" id="analysis-team-a-title">Lions Lineup &amp; +/-</h4>
-                    <div class="sub-player-list" id="analysis-lineup-a" style="max-height: 260px; overflow-y: auto;"></div>
-                    <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--card-border);">
-                        <div style="font-size: 0.72rem; font-weight: 800; color: var(--accent-gold); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">Top 5-Man Lineups by +/-</div>
-                        <div id="analysis-top-lineups-a" style="display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow-y: auto;"></div>
+            <div id="lead-tracker-footer" style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--card-border); display: flex; flex-direction: column; align-items: center; gap: 10px;">
+                <div style="display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap;">
+                    <div style="display: inline-flex; align-items: center; gap: 8px;">
+                        <span id="lt-badge-a" style="display: inline-flex; align-items: center; justify-content: center; padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 900; background: rgba(0, 229, 255, 0.16); border: 1px solid var(--accent-cyan); color: var(--accent-cyan);">LIONS</span>
+                        <span id="lt-biggest-a" style="font-size: 1.75rem; font-weight: 900; font-family: 'Arial Black', system-ui, sans-serif; color: #FFFFFF; line-height: 1;">0</span>
+                    </div>
+                    <span style="font-size: 0.9rem; font-weight: 900; color: var(--text-main); letter-spacing: 0.4px;">Biggest Lead</span>
+                    <div style="display: inline-flex; align-items: center; gap: 8px;">
+                        <span id="lt-biggest-b" style="font-size: 1.75rem; font-weight: 900; font-family: 'Arial Black', system-ui, sans-serif; color: #FFFFFF; line-height: 1;">0</span>
+                        <span id="lt-badge-b" style="display: inline-flex; align-items: center; justify-content: center; padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 900; background: rgba(255, 42, 109, 0.16); border: 1px solid var(--accent-pink); color: var(--accent-pink);">EAGLES</span>
                     </div>
                 </div>
-                <div class="roster-card" style="background: rgba(0,0,0,0.2); padding: 12px;">
-                    <h4 style="color: var(--accent-pink); margin-bottom: 10px;" id="analysis-team-b-title">Eagles Lineup &amp; +/-</h4>
-                    <div class="sub-player-list" id="analysis-lineup-b" style="max-height: 260px; overflow-y: auto;"></div>
-                    <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--card-border);">
-                        <div style="font-size: 0.72rem; font-weight: 800; color: var(--accent-gold); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">Top 5-Man Lineups by +/-</div>
-                        <div id="analysis-top-lineups-b" style="display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow-y: auto;"></div>
+                <div style="display: flex; align-items: center; justify-content: center; gap: 28px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06); width: 100%; max-width: 460px;">
+                    <div style="display: inline-flex; align-items: center; gap: 8px;">
+                        <span style="font-size: 0.65rem; font-weight: 800; color: var(--text-muted); line-height: 1.15; text-align: right; text-transform: uppercase;">TIMES<br>TIED</span>
+                        <span id="lt-times-tied" style="font-size: 1.35rem; font-weight: 900; font-family: 'Arial Black', system-ui, sans-serif; color: #FFFFFF;">0</span>
+                    </div>
+                    <div style="display: inline-flex; align-items: center; gap: 8px;">
+                        <span style="font-size: 0.65rem; font-weight: 800; color: var(--text-muted); line-height: 1.15; text-align: right; text-transform: uppercase;">LONGEST<br>RUN</span>
+                        <span id="lt-longest-run" style="font-size: 1.35rem; font-weight: 900; font-family: 'Arial Black', system-ui, sans-serif; color: #FFFFFF;">0</span>
+                    </div>
+                    <div style="display: inline-flex; align-items: center; gap: 8px;">
+                        <span style="font-size: 0.65rem; font-weight: 800; color: var(--text-muted); line-height: 1.15; text-align: right; text-transform: uppercase;">LEAD<br>CHANGES</span>
+                        <span id="lt-lead-changes" style="font-size: 1.35rem; font-weight: 900; font-family: 'Arial Black', system-ui, sans-serif; color: #FFFFFF;">0</span>
                     </div>
                 </div>
             </div>
@@ -4488,33 +4505,335 @@
                 document.documentElement.style.setProperty('--accent-pink', state.colorB);
             }
             if (chartInstance) {
-                chartInstance.data.datasets[0].label = state.teamA;
-                chartInstance.data.datasets[0].borderColor = state.colorA;
-                chartInstance.data.datasets[0].backgroundColor = hexToRgba(state.colorA, 0.12);
-                chartInstance.data.datasets[1].label = state.teamB;
-                chartInstance.data.datasets[1].borderColor = state.colorB;
-                chartInstance.data.datasets[1].backgroundColor = hexToRgba(state.colorB, 0.12);
-                chartInstance.update();
+                updateChartData();
             }
             render();
         }
+        function computeLeadAndRunMetrics() {
+            const chronoLogs = [...state.actionLogs].reverse();
+            let curA = 0, curB = 0, largestLeadA = 0, largestLeadB = 0, leadChanges = 0, ties = 0, prevLeader = null;
+            let curRunTeam = null, curRunPts = 0, longestRun = 0;
+            chronoLogs.forEach(log => {
+                if (log.category === 'SHOT' && log.actionType === 'MADE') {
+                    const pts = log.pts || 0;
+                    if (log.team === 'A') curA += pts; else curB += pts;
+                    if (curRunTeam === log.team) curRunPts += pts;
+                    else { curRunTeam = log.team; curRunPts = pts; }
+                    if (curRunPts > longestRun) longestRun = curRunPts;
 
-        function hexToRgba(hex, alpha) {
-            const clean = hex.replace('#', '');
-            if (clean.length !== 6) return `rgba(0, 229, 255, ${alpha})`;
-            const r = parseInt(clean.substring(0, 2), 16), g = parseInt(clean.substring(2, 4), 16), b = parseInt(clean.substring(4, 6), 16);
-            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+                    const diff = curA - curB;
+                    if (diff > largestLeadA) largestLeadA = diff;
+                    if (-diff > largestLeadB) largestLeadB = -diff;
+                    const leader = diff > 0 ? 'A' : (diff < 0 ? 'B' : 'TIE');
+                    if (leader === 'TIE') ties++;
+                    else if (prevLeader && prevLeader !== leader) leadChanges++;
+                    if (leader !== 'TIE') prevLeader = leader;
+                }
+            });
+            return { largestLeadA, largestLeadB, leadChanges, ties, longestRun };
+        }
+        const leadTrackerGridPlugin = {
+            id: 'leadTrackerGridPlugin',
+            beforeDatasetsDraw(chart) {
+                const { ctx, chartArea, scales } = chart;
+                if (!chartArea || !scales.x || !scales.y) return;
+                const { left, right, top, bottom } = chartArea;
+                const xScale = scales.x;
+                const yScale = scales.y;
+
+                ctx.save();
+                // Dashed horizontal grid lines at every 5-pt step
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([2, 3]);
+                yScale.ticks.forEach(t => {
+                    const y = yScale.getPixelForValue(t.value);
+                    if (y >= top - 1 && y <= bottom + 1) {
+                        ctx.beginPath();
+                        ctx.moveTo(left, y);
+                        ctx.lineTo(right, y);
+                        ctx.stroke();
+                    }
+                });
+
+                // Solid center zero baseline
+                const yZero = yScale.getPixelForValue(0);
+                ctx.setLineDash([]);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(left, yZero);
+                ctx.lineTo(right, yZero);
+                ctx.stroke();
+
+                // Vertical dashed quarter divider lines + Q1/Q2/Q3/Q4/OT labels
+                const qMarkers = chart.$quarterMarkers || [];
+                ctx.setLineDash([2, 3]);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+                ctx.fillStyle = '#8899A6';
+                ctx.font = '800 11px "Segoe UI", system-ui, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+
+                qMarkers.forEach(m => {
+                    const x = xScale.getPixelForValue(m.x);
+                    if (x >= left - 1 && x <= right + 1) {
+                        ctx.beginPath();
+                        ctx.moveTo(x, top);
+                        ctx.lineTo(x, bottom);
+                        ctx.stroke();
+                        ctx.fillText(m.label, Math.min(x + 3, right - 18), bottom + 6);
+                    }
+                });
+
+                // Right boundary dashed line
+                ctx.beginPath();
+                ctx.moveTo(right, top);
+                ctx.lineTo(right, bottom);
+                ctx.stroke();
+
+                // Top-left Team A label & Bottom-left Team B label inside plot
+                ctx.setLineDash([]);
+                ctx.font = '900 12px "Segoe UI", system-ui, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                ctx.fillStyle = state.colorA || '#00E5FF';
+                ctx.fillText((state.teamA || 'TEAM A').toUpperCase(), left + 26, top + 4);
+
+                ctx.textBaseline = 'bottom';
+                ctx.fillStyle = state.colorB || '#FF2A6D';
+                ctx.fillText((state.teamB || 'TEAM B').toUpperCase(), left + 26, bottom - 4);
+
+                ctx.restore();
+            }
+        };
+
+        function parseLogTimeToElapsedSec(log, fallbackElapsedSec) {
+            const pMap = { Q1: 0, Q2: 1, Q3: 2, Q4: 3, OT: 4 };
+            const qDur = (state.presetMins || 12) * 60;
+            const otDur = (state.otPresetMins || 5) * 60;
+            const raw = (log.timeStr || '').trim();
+            const match = raw.match(/^(Q[1-4]|OT)\s+(\d{1,2}):(\d{2})$/i);
+            if (!match) return fallbackElapsedSec;
+            const per = match[1].toUpperCase();
+            const mins = parseInt(match[2], 10);
+            const secs = parseInt(match[3], 10);
+            const remSec = mins * 60 + secs;
+            if (per === 'OT') {
+                return 4 * qDur + Math.max(0, otDur - remSec);
+            }
+            const idx = pMap[per] ?? 0;
+            return idx * qDur + Math.max(0, qDur - remSec);
         }
 
-        function openEditPlayerProfileModal(team, playerId) {
-            if (!liveSync.isScorer) return;
-            const list = team === 'A' ? state.playersA : state.playersB;
-            const player = list.find(p => p.id === playerId);
-            if (!player) return;
-            editingProfileTarget = { team, playerId };
-            document.getElementById('edit-player-num-input').value = player.num;
-            document.getElementById('edit-player-name-input').value = player.name;
-            document.getElementById('editPlayerProfileModal').style.display = 'flex';
+        function initChart() {
+            const canvas = document.getElementById('analyticsChart');
+            if (!canvas || typeof Chart === 'undefined') return;
+            const ctx = canvas.getContext('2d');
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                plugins: [leadTrackerGridPlugin],
+                data: {
+                    datasets: [
+                        {
+                            label: state.teamA,
+                            data: [{ x: 0, y: 0 }],
+                            stepped: 'before',
+                            borderColor: state.colorA,
+                            backgroundColor: state.colorA,
+                            borderWidth: 0,
+                            pointRadius: 0,
+                            pointHoverRadius: 4,
+                            fill: { target: { value: 0 }, above: state.colorA, below: 'transparent' }
+                        },
+                        {
+                            label: state.teamB,
+                            data: [{ x: 0, y: 0 }],
+                            stepped: 'before',
+                            borderColor: state.colorB,
+                            backgroundColor: state.colorB,
+                            borderWidth: 0,
+                            pointRadius: 0,
+                            pointHoverRadius: 4,
+                            fill: { target: { value: 0 }, above: 'transparent', below: state.colorB }
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    interaction: { mode: 'nearest', axis: 'x', intersect: false },
+                    layout: { padding: { bottom: 20, right: 6, top: 4 } },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0F141D',
+                            borderColor: '#232D3F',
+                            borderWidth: 1,
+                            titleColor: '#FFB800',
+                            bodyColor: '#F0F4F8',
+                            callbacks: {
+                                title(items) {
+                                    if (!items || !items.length) return '';
+                                    return items[0].raw?.meta || 'Game Start';
+                                },
+                                label(context) {
+                                    if (context.datasetIndex !== 0) return null;
+                                    const diff = context.raw?.diff ?? context.parsed.y ?? 0;
+                                    const scoreStr = context.raw?.score || '0–0';
+                                    if (diff > 0) return `${state.teamA} +${diff} (${scoreStr})`;
+                                    if (diff < 0) return `${state.teamB} +${Math.abs(diff)} (${scoreStr})`;
+                                    return `Tied (${scoreStr})`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            type: 'linear',
+                            min: 0,
+                            max: (state.presetMins || 12) * 4 * 60,
+                            grid: { display: false },
+                            border: { display: false },
+                            ticks: { display: false }
+                        },
+                        y: {
+                            min: -10,
+                            max: 10,
+                            grid: { display: false },
+                            border: { display: false },
+                            ticks: {
+                                stepSize: 5,
+                                color: '#8899A6',
+                                font: { size: 10, weight: '700' },
+                                callback(val) {
+                                    if (val === 0) return '';
+                                    return Math.abs(val);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            updateChartData();
+        }
+
+        function updateChartData() {
+            const qDur = (state.presetMins || 12) * 60;
+            const otDur = (state.otPresetMins || 5) * 60;
+            const chronoLogs = [...state.actionLogs].reverse();
+
+            let hasOT = state.period === 'OT';
+            chronoLogs.forEach(l => {
+                if (l.period === 'OT' || (l.timeStr && l.timeStr.startsWith('OT'))) hasOT = true;
+            });
+
+            const totalSpanSec = hasOT ? (4 * qDur + otDur) : (4 * qDur);
+            const currentElapsedSec = Math.min(totalSpanSec, Math.round(getTotalElapsedMinutes() * 60));
+
+            let curA = 0, curB = 0;
+            let lastX = 0;
+            const posPoints = [{ x: 0, y: 0, diff: 0, score: '0–0', meta: 'Q1 Start' }];
+            const negPoints = [{ x: 0, y: 0, diff: 0, score: '0–0', meta: 'Q1 Start' }];
+
+            chronoLogs.forEach(log => {
+                if (log.category === 'SHOT' && log.actionType === 'MADE') {
+                    const prevDiff = curA - curB;
+                    if (log.team === 'A') curA += (log.pts || 0);
+                    else if (log.team === 'B') curB += (log.pts || 0);
+                    const newDiff = curA - curB;
+                    const xVal = Math.max(lastX, Math.min(totalSpanSec, parseLogTimeToElapsedSec(log, lastX)));
+                    lastX = xVal;
+                    const scoreStr = `${curA}–${curB}`;
+                    const meta = log.timeStr || state.period;
+
+                    // If lead flips sign across zero, snap cleanly at xVal so positive and negative bars never overlap
+                    if ((prevDiff > 0 && newDiff < 0) || (prevDiff < 0 && newDiff > 0)) {
+                        posPoints.push({ x: xVal, y: 0, diff: 0, score: scoreStr, meta });
+                        negPoints.push({ x: xVal, y: 0, diff: 0, score: scoreStr, meta });
+                    }
+
+                    posPoints.push({ x: xVal, y: Math.max(0, newDiff), diff: newDiff, score: scoreStr, meta });
+                    negPoints.push({ x: xVal, y: Math.min(0, newDiff), diff: newDiff, score: scoreStr, meta });
+                }
+            });
+
+            const endX = Math.max(lastX, currentElapsedSec);
+            const finalDiff = curA - curB;
+            const finalScore = `${curA}–${curB}`;
+            if (endX > lastX) {
+                posPoints.push({ x: endX, y: Math.max(0, finalDiff), diff: finalDiff, score: finalScore, meta: `${state.period} ${formatTime(state.gameTimeSec)}` });
+                negPoints.push({ x: endX, y: Math.min(0, finalDiff), diff: finalDiff, score: finalScore, meta: `${state.period} ${formatTime(state.gameTimeSec)}` });
+            }
+
+            // Update footer metrics & team badges
+            const flow = computeLeadAndRunMetrics();
+            const maxAbsLead = Math.max(flow.largestLeadA, flow.largestLeadB, Math.abs(finalDiff));
+            const yBound = Math.max(10, Math.ceil((maxAbsLead + 2) / 5) * 5);
+
+            const elLegendDotA = document.getElementById('lt-legend-dot-a');
+            const elLegendDotB = document.getElementById('lt-legend-dot-b');
+            const elLegendNameA = document.getElementById('lt-legend-name-a');
+            const elLegendNameB = document.getElementById('lt-legend-name-b');
+            const elBadgeA = document.getElementById('lt-badge-a');
+            const elBadgeB = document.getElementById('lt-badge-b');
+            const elBigA = document.getElementById('lt-biggest-a');
+            const elBigB = document.getElementById('lt-biggest-b');
+            const elTies = document.getElementById('lt-times-tied');
+            const elRun = document.getElementById('lt-longest-run');
+            const elChanges = document.getElementById('lt-lead-changes');
+
+            if (elLegendDotA) elLegendDotA.style.background = state.colorA;
+            if (elLegendDotB) elLegendDotB.style.background = state.colorB;
+            if (elLegendNameA) elLegendNameA.textContent = state.teamA.toUpperCase();
+            if (elLegendNameB) elLegendNameB.textContent = state.teamB.toUpperCase();
+            if (elBadgeA) {
+                elBadgeA.textContent = state.teamA.toUpperCase();
+                elBadgeA.style.borderColor = state.colorA;
+                elBadgeA.style.color = state.colorA;
+                elBadgeA.style.background = hexToRgba(state.colorA, 0.16);
+            }
+            if (elBadgeB) {
+                elBadgeB.textContent = state.teamB.toUpperCase();
+                elBadgeB.style.borderColor = state.colorB;
+                elBadgeB.style.color = state.colorB;
+                elBadgeB.style.background = hexToRgba(state.colorB, 0.16);
+            }
+            if (elBigA) elBigA.textContent = flow.largestLeadA;
+            if (elBigB) elBigB.textContent = flow.largestLeadB;
+            if (elTies) elTies.textContent = flow.ties;
+            if (elRun) elRun.textContent = flow.longestRun;
+            if (elChanges) elChanges.textContent = flow.leadChanges;
+
+            if (!chartInstance) return;
+
+            const markers = [
+                { x: 0, label: 'Q1' },
+                { x: qDur, label: 'Q2' },
+                { x: qDur * 2, label: 'Q3' },
+                { x: qDur * 3, label: 'Q4' }
+            ];
+            if (hasOT) markers.push({ x: qDur * 4, label: 'OT' });
+            chartInstance.$quarterMarkers = markers;
+
+            chartInstance.options.scales.x.max = totalSpanSec;
+            chartInstance.options.scales.y.min = -yBound;
+            chartInstance.options.scales.y.max = yBound;
+
+            chartInstance.data.datasets[0].label = state.teamA;
+            chartInstance.data.datasets[0].borderColor = state.colorA;
+            chartInstance.data.datasets[0].backgroundColor = state.colorA;
+            chartInstance.data.datasets[0].fill = { target: { value: 0 }, above: state.colorA, below: 'transparent' };
+            chartInstance.data.datasets[0].data = posPoints;
+
+            chartInstance.data.datasets[1].label = state.teamB;
+            chartInstance.data.datasets[1].borderColor = state.colorB;
+            chartInstance.data.datasets[1].backgroundColor = state.colorB;
+            chartInstance.data.datasets[1].fill = { target: { value: 0 }, above: 'transparent', below: state.colorB };
+            chartInstance.data.datasets[1].data = negPoints;
+
+            chartInstance.update('none');
         }
 
         function saveEditedPlayerProfile() {
