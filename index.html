@@ -1838,7 +1838,7 @@
         <div class="splash-card">
             <div class="splash-badge">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"></circle><path d="M4.93 4.93l14.14 14.14"></path><path d="M19.07 4.93L4.93 19.07"></path></svg>
-                <span>COURTSIDE SUITE v2.12 • LIVE BROADCAST READY</span>
+                <span>COURTSIDE SUITE v2.13 • LIVE BROADCAST READY</span>
             </div>
             <h1 class="splash-title" id="splashMainTitle">HOOP TRACKER</h1>
             <p class="splash-subtitle">Select your courtside workspace to launch the live scoreboard, scorer console, or coaching analytics suite.</p>
@@ -2805,7 +2805,7 @@
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                 <div style="display: flex; align-items: center; gap: 8px;">
                     <div class="modal-title" style="margin-bottom: 0; color: var(--accent-cyan);">HOOP TRACKER</div>
-                    <span style="background: rgba(0, 229, 255, 0.14); border: 1px solid rgba(0, 229, 255, 0.35); color: var(--accent-cyan); font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;">v2.12 LIVE</span>
+                    <span style="background: rgba(0, 229, 255, 0.14); border: 1px solid rgba(0, 229, 255, 0.35); color: var(--accent-cyan); font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;">v2.13 LIVE</span>
                 </div>
                 <button type="button" onclick="closeModalById('aboutModal')" style="background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.2rem; padding: 4px;">✕</button>
             </div>
@@ -3722,6 +3722,18 @@
         function escapeHtml(str) {
             if (str === null || str === undefined) return '';
             return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function hexToRgba(hex, alpha) {
+            if (!hex || typeof hex !== 'string') return `rgba(255, 255, 255, ${alpha})`;
+            let clean = hex.replace('#', '').trim();
+            if (clean.length === 3) clean = clean.split('').map(c => c + c).join('');
+            if (clean.length !== 6) return `rgba(255, 255, 255, ${alpha})`;
+            const num = parseInt(clean, 16);
+            const r = (num >> 16) & 255;
+            const g = (num >> 8) & 255;
+            const b = num & 255;
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
         }
 
         function getTeamBoxTotals(players) {
@@ -6118,50 +6130,6 @@
                 showActionPopup('↩️ Undid last play', 'miss');
             }
         });
-
-        function initChart() {
-            const canvas = document.getElementById('analyticsChart');
-            if (!canvas || typeof Chart === 'undefined') return;
-            const ctx = canvas.getContext('2d');
-            chartInstance = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: ['Start'],
-                    datasets: [
-                        { label: state.teamA, data: [0], borderColor: state.colorA, backgroundColor: 'rgba(0, 229, 255, 0.12)', tension: 0.3, fill: true, borderWidth: 3 },
-                        { label: state.teamB, data: [0], borderColor: state.colorB, backgroundColor: 'rgba(255, 42, 109, 0.12)', tension: 0.3, fill: true, borderWidth: 3 }
-                    ]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false,
-                    plugins: { legend: { labels: { color: '#F0F4F8', font: { weight: 'bold' } } } },
-                    scales: {
-                        x: { grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#8899A6' } },
-                        y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#8899A6' } }
-                    }
-                }
-            });
-            updateChartData();
-        }
-
-        function updateChartData() {
-            if (!chartInstance) return;
-            const chronoLogs = [...state.actionLogs].reverse();
-            const labels = ['Start'], dataA = [0], dataB = [0];
-            let curA = 0, curB = 0;
-            chronoLogs.forEach(log => {
-                if (log.category === 'SHOT' && log.actionType === 'MADE') {
-                    if (log.team === 'A') curA += (log.pts || 0);
-                    else if (log.team === 'B') curB += (log.pts || 0);
-                    labels.push(log.timeStr || state.period);
-                    dataA.push(curA); dataB.push(curB);
-                }
-            });
-            chartInstance.data.labels = labels;
-            chartInstance.data.datasets[0].data = dataA;
-            chartInstance.data.datasets[1].data = dataB;
-            chartInstance.update();
-        }
 
         // SCORER 2 (MOBILE PLAYER-FIRST CONSOLE)
         const s2State = { selectedPlayerIdA: null, selectedPlayerIdB: null, autoClear: true, lastActionLabel: 'Ready' };
