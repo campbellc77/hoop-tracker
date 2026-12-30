@@ -3094,8 +3094,8 @@
         const DEFAULT_FIREBASE_CONFIG = {
             apiKey: "",
             authDomain: "",
-            databaseURL: "https://hoop-tracker-b452a-default-rtdb.asia-southeast1.firebasedatabase.app/", // e.g. "https://hoop-tracker-xxx-default-rtdb.asia-southeast1.firebasedatabase.app"
-            projectId: "",
+            databaseURL: "https://hoop-tracker-b452a-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "hoop-tracker-b452a",
             storageBucket: "",
             messagingSenderId: "",
             appId: ""
@@ -3104,10 +3104,14 @@
         const LIVE_CONFIG_KEY = 'hoop_tracker_firebase_live_v1';
         const urlParams = new URLSearchParams(window.location.search);
 
+        function normalizeFirebaseUrl(url) {
+            return (url || '').trim().replace(/\/+$/, '');
+        }
+
         const liveSync = {
             db: null,
             ref: null,
-            databaseURL: urlParams.get('fb') || DEFAULT_FIREBASE_CONFIG.databaseURL || '',
+            databaseURL: normalizeFirebaseUrl(urlParams.get('fb') || DEFAULT_FIREBASE_CONFIG.databaseURL || ''),
             roomId: urlParams.get('game') || 'liveGame',
             pin: urlParams.get('pin') || '',
             isScorer: false,
@@ -3122,7 +3126,7 @@
                 const raw = localStorage.getItem(LIVE_CONFIG_KEY);
                 if (raw) {
                     const saved = JSON.parse(raw);
-                    if (!liveSync.databaseURL && saved.databaseURL) liveSync.databaseURL = saved.databaseURL;
+                    if (!liveSync.databaseURL && saved.databaseURL) liveSync.databaseURL = normalizeFirebaseUrl(saved.databaseURL);
                     if (!urlParams.get('game') && saved.roomId) liveSync.roomId = saved.roomId;
                     if (!urlParams.get('pin') && saved.pin) liveSync.pin = saved.pin;
                 }
@@ -3142,7 +3146,7 @@
             try {
                 const cfg = {
                     ...DEFAULT_FIREBASE_CONFIG,
-                    databaseURL: liveSync.databaseURL.trim()
+                    databaseURL: normalizeFirebaseUrl(liveSync.databaseURL)
                 };
                 if (!firebase.apps.length) {
                     firebase.initializeApp(cfg);
@@ -3154,7 +3158,7 @@
                 if (liveSync.isScorer) {
                     updateLiveSyncBadge('BROADCASTING', 'broadcasting');
                     // Immediately push current state if scorer connects
-                    scheduleLiveBroadcast();
+                    scheduleLiveBroadcast(true);
                 } else {
                     updateLiveSyncBadge('CONNECTING...', 'spectating');
                     liveSync.ref.on('value', (snapshot) => {
@@ -3319,6 +3323,12 @@
                         secret: liveSync.pin,
                         updatedAt: Date.now(),
                         state: getSerializableGamePayload()
+                    }).then(() => {
+                        updateLiveSyncBadge('BROADCASTING', 'broadcasting');
+                    }).catch((err) => {
+                        console.warn('Firebase write rejected (check PIN / rules):', err);
+                        updateLiveSyncBadge('PIN REJECTED', '');
+                        showActionPopup('⚠️ Firebase write rejected — check your Scorer PIN & DB rules!', 'miss');
                     });
                 } catch (e) {
                     console.warn('Live broadcast failed:', e);
@@ -3796,6 +3806,44 @@
             }
 
             return log.text || '';
+        }
+
+        function getSerializableGamePayload() {
+            return {
+                gameTitle: state.gameTitle,
+                teamA: state.teamA,
+                teamB: state.teamB,
+                colorA: state.colorA,
+                colorB: state.colorB,
+                scoreA: state.scoreA,
+                scoreB: state.scoreB,
+                teamFoulsA: state.teamFoulsA,
+                teamFoulsB: state.teamFoulsB,
+                maxTimeouts: state.maxTimeouts,
+                timeoutsA: state.timeoutsA,
+                timeoutsB: state.timeoutsB,
+                possession: state.possession,
+                streakA: state.streakA,
+                streakB: state.streakB,
+                streakThreshold: state.streakThreshold,
+                period: state.period,
+                gameTimeSec: state.gameTimeSec,
+                presetMins: state.presetMins,
+                otPresetMins: state.otPresetMins,
+                isClockRunning: state.isClockRunning,
+                baselineFG: state.baselineFG,
+                decayLambda: state.decayLambda,
+                hotDelta: state.hotDelta,
+                coldDelta: state.coldDelta,
+                minWeightSum: state.minWeightSum,
+                playersA: state.playersA,
+                playersB: state.playersB,
+                actionLogs: state.actionLogs,
+                teamShotsA: state.teamShotsA,
+                teamShotsB: state.teamShotsB,
+                lineupUnitsA: state.lineupUnitsA,
+                lineupUnitsB: state.lineupUnitsB
+            };
         }
 
         function saveStateToLocalStorage(skipBroadcast = false) {
