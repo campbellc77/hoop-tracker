@@ -1838,7 +1838,7 @@
         <div class="splash-card">
             <div class="splash-badge">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"></circle><path d="M4.93 4.93l14.14 14.14"></path><path d="M19.07 4.93L4.93 19.07"></path></svg>
-                <span>COURTSIDE SUITE v3.01 • LIVE BROADCAST READY</span>
+                <span>COURTSIDE SUITE v3.02 • LIVE BROADCAST READY</span>
             </div>
             <h1 class="splash-title" id="splashMainTitle">HOOP TRACKER</h1>
             <p class="splash-subtitle">Select your courtside workspace to launch the live scoreboard, scorer console, or coaching analytics suite.</p>
@@ -2805,7 +2805,7 @@
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                 <div style="display: flex; align-items: center; gap: 8px;">
                     <div class="modal-title" style="margin-bottom: 0; color: var(--accent-cyan);">HOOP TRACKER</div>
-                    <span style="background: rgba(0, 229, 255, 0.14); border: 1px solid rgba(0, 229, 255, 0.35); color: var(--accent-cyan); font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;">v3.01 LIVE</span>
+                    <span style="background: rgba(0, 229, 255, 0.14); border: 1px solid rgba(0, 229, 255, 0.35); color: var(--accent-cyan); font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;">v3.02 LIVE</span>
                 </div>
                 <button type="button" onclick="closeModalById('aboutModal')" style="background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.2rem; padding: 4px;">✕</button>
             </div>
@@ -5273,13 +5273,10 @@
             if (!container) return;
             const advA = computeAdvancedTeamStats(state.playersA, state.scoreA);
             const advB = computeAdvancedTeamStats(state.playersB, state.scoreB);
-            const flow = computeLeadAndRunMetrics();
             container.innerHTML = `
                 <div class="kpi-card"><div class="kpi-label">${escapeHtml(state.teamA)} eFG% / TS%</div><div class="kpi-value" style="color: var(--accent-cyan);">${advA.efg}% / ${advA.ts}%</div><div class="kpi-sub">Effective FG &amp; True Shooting</div></div>
                 <div class="kpi-card"><div class="kpi-label">${escapeHtml(state.teamB)} eFG% / TS%</div><div class="kpi-value" style="color: var(--accent-pink);">${advB.efg}% / ${advB.ts}%</div><div class="kpi-sub">Effective FG &amp; True Shooting</div></div>
                 <div class="kpi-card"><div class="kpi-label">Off. Rating (PTS/100)</div><div class="kpi-value">${advA.ortg} <span style="color:var(--text-muted);font-size:0.95rem;">vs</span> ${advB.ortg}</div><div class="kpi-sub">Est. Poss: ${advA.estPoss.toFixed(1)} vs ${advB.estPoss.toFixed(1)}</div></div>
-                <div class="kpi-card"><div class="kpi-label">Largest Leads</div><div class="kpi-value">+${flow.largestLeadA} <span style="color:var(--text-muted);font-size:0.95rem;">/</span> +${flow.largestLeadB}</div><div class="kpi-sub">${escapeHtml(state.teamA)} / ${escapeHtml(state.teamB)}</div></div>
-                <div class="kpi-card"><div class="kpi-label">Lead Changes / Ties</div><div class="kpi-value" style="color: var(--accent-gold);">${flow.leadChanges} <span style="color:var(--text-muted);font-size:0.95rem;">/</span> ${flow.ties}</div><div class="kpi-sub">Momentum Swings</div></div>
             `;
         }
 
