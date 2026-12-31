@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>HOOP TRACKER - Basketball Analytics &amp; Scoreboard</title>
+    <title>HOOP TRACKER v3.03 - Basketball Analytics &amp; Scoreboard</title>
     <!-- CHART.JS & HTML2PDF CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -1838,7 +1838,7 @@
         <div class="splash-card">
             <div class="splash-badge">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"></circle><path d="M4.93 4.93l14.14 14.14"></path><path d="M19.07 4.93L4.93 19.07"></path></svg>
-                <span>COURTSIDE SUITE v3.02 • LIVE BROADCAST READY</span>
+                <span>COURTSIDE SUITE v3.03 • LIVE BROADCAST READY</span>
             </div>
             <h1 class="splash-title" id="splashMainTitle">HOOP TRACKER</h1>
             <p class="splash-subtitle">Select your courtside workspace to launch the live scoreboard, scorer console, or coaching analytics suite.</p>
@@ -2000,30 +2000,6 @@
 
     <!-- TAB 1: SCOREBOARD VIEW -->
     <div id="view-scoreboard" class="view-panel active">
-        <div class="scoreboard-hero" style="margin-bottom: 10px;">
-            <div class="hero-team-box">
-                <div id="display-streak-a"></div>
-                <div class="stat-summary-pill" style="color: #FFFFFF;">
-                    <span>FG: <span id="hero-fg-pct-a">0%</span> (<span id="hero-fg-split-a">0/0</span>)</span>
-                    <span>|</span>
-                    <span>3P: <span id="hero-3p-pct-a">0%</span> (<span id="hero-3p-split-a">0/0</span>)</span>
-                    <span>|</span>
-                    <span>FT: <span id="hero-ft-pct-a">0%</span> (<span id="hero-ft-split-a">0/0</span>)</span>
-                </div>
-            </div>
-
-            <div class="hero-team-box">
-                <div id="display-streak-b"></div>
-                <div class="stat-summary-pill" style="color: #FFFFFF;">
-                    <span>FG: <span id="hero-fg-pct-b">0%</span> (<span id="hero-fg-split-b">0/0</span>)</span>
-                    <span>|</span>
-                    <span>3P: <span id="hero-3p-pct-b">0%</span> (<span id="hero-3p-split-b">0/0</span>)</span>
-                    <span>|</span>
-                    <span>FT: <span id="hero-ft-pct-b">0%</span> (<span id="hero-ft-split-b">0/0</span>)</span>
-                </div>
-            </div>
-        </div>
-
         <!-- QUARTER-BY-QUARTER SCORE SPLITS CARD -->
         <div class="box-score-card" style="margin-top: 0; margin-bottom: 10px; padding: 8px 14px;">
             <table class="box-score-table">
@@ -2059,6 +2035,30 @@
                     </tr>
                 </tbody>
             </table>
+        </div>
+
+        <div class="scoreboard-hero" style="margin-bottom: 10px;">
+            <div class="hero-team-box">
+                <div id="display-streak-a"></div>
+                <div class="stat-summary-pill" style="color: #FFFFFF;">
+                    <span>FG: <span id="hero-fg-pct-a">0%</span> (<span id="hero-fg-split-a">0/0</span>)</span>
+                    <span>|</span>
+                    <span>3P: <span id="hero-3p-pct-a">0%</span> (<span id="hero-3p-split-a">0/0</span>)</span>
+                    <span>|</span>
+                    <span>FT: <span id="hero-ft-pct-a">0%</span> (<span id="hero-ft-split-a">0/0</span>)</span>
+                </div>
+            </div>
+
+            <div class="hero-team-box">
+                <div id="display-streak-b"></div>
+                <div class="stat-summary-pill" style="color: #FFFFFF;">
+                    <span>FG: <span id="hero-fg-pct-b">0%</span> (<span id="hero-fg-split-b">0/0</span>)</span>
+                    <span>|</span>
+                    <span>3P: <span id="hero-3p-pct-b">0%</span> (<span id="hero-3p-split-b">0/0</span>)</span>
+                    <span>|</span>
+                    <span>FT: <span id="hero-ft-pct-b">0%</span> (<span id="hero-ft-split-b">0/0</span>)</span>
+                </div>
+            </div>
         </div>
 
         <!-- FULL DETAILED LIVE BOX SCORE TABLES -->
@@ -2454,9 +2454,6 @@
 
     <!-- TAB 3: COACH ANALYSIS VIEW -->
     <div id="view-analysis" class="view-panel">
-        <div class="analysis-kpi-grid" id="analysis-kpi-grid"></div>
-        <div class="pts-source-card" id="points-source-breakdown"></div>
-
         <div class="box-score-card" style="margin-top: 0; margin-bottom: 10px; padding: 8px 14px;">
             <table class="box-score-table">
                 <thead>
@@ -2492,6 +2489,9 @@
                 </tbody>
             </table>
         </div>
+
+        <div class="analysis-kpi-grid" id="analysis-kpi-grid"></div>
+        <div class="pts-source-card" id="points-source-breakdown"></div>
 
         <div style="background: var(--card-bg); padding: 14px; border-radius: 12px; border: 1px solid var(--card-border); margin-bottom: 10px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
@@ -2805,7 +2805,7 @@
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                 <div style="display: flex; align-items: center; gap: 8px;">
                     <div class="modal-title" style="margin-bottom: 0; color: var(--accent-cyan);">HOOP TRACKER</div>
-                    <span style="background: rgba(0, 229, 255, 0.14); border: 1px solid rgba(0, 229, 255, 0.35); color: var(--accent-cyan); font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;">v3.02 LIVE</span>
+                    <span style="background: rgba(0, 229, 255, 0.14); border: 1px solid rgba(0, 229, 255, 0.35); color: var(--accent-cyan); font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;">v3.03 LIVE</span>
                 </div>
                 <button type="button" onclick="closeModalById('aboutModal')" style="background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.2rem; padding: 4px;">✕</button>
             </div>
